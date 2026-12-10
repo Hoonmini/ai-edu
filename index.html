@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이미지 PDF 변환기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#182238;font-family:system-ui,'Malgun Gothic',sans-serif}main{max-width:960px;margin:auto;padding:40px 20px}header{margin-bottom:24px}.eyebrow{font-size:12px;letter-spacing:2px;color:#6352c5;font-weight:800}h1{font-size:32px;letter-spacing:-1.5px;margin:8px 0}p{color:#647087;line-height:1.6;margin:6px 0}section{background:white;border:1px solid #e0e5ee;border-radius:18px;padding:22px;margin-bottom:16px}h2{font-size:17px;margin:0 0 14px}.drop{display:grid;place-items:center;text-align:center;min-height:185px;border:2px dashed #b9b1ee;border-radius:14px;background:#faf9ff;padding:20px;cursor:pointer}.drop.over{background:#eeeaff;border-color:#6250cb}.drop:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ad9aff;outline-offset:2px}.drop strong{font-size:17px}.upload-icon{font-size:30px;color:#6653c7}button{font:inherit;font-size:14px;font-weight:650;border:1px solid #dce1eb;border-radius:9px;padding:9px 13px;background:white;color:#263149;cursor:pointer}button:hover:not(:disabled){background:#f1efff}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:#6050c7;color:white;border-color:#6050c7}.primary:hover:not(:disabled){background:#4d3db2}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.toolbar h2{margin:0}.muted{color:#727e92;font-size:13px}.items{display:grid;gap:9px;margin-top:14px}.item{display:flex;align-items:center;gap:12px;border:1px solid #e3e7ef;border-radius:12px;padding:9px;min-width:0}.num{width:25px;text-align:center;font-weight:700;color:#6653c7;flex-shrink:0}.thumb{width:72px;height:68px;object-fit:contain;background:#f0f2f6;border-radius:7px;flex-shrink:0}.info{flex:1;min-width:0}.name{font-size:14px;overflow-wrap:anywhere;font-weight:650}.actions{display:flex;gap:5px;flex-wrap:wrap}.actions button{padding:7px 10px}.danger{color:#b52d48}.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px}label{display:grid;gap:7px;font-size:13px;font-weight:650;color:#43506a}input,select{width:100%;border:1px solid #dce1eb;border-radius:9px;background:#fff;padding:10px;font:inherit;color:#182238;min-width:0}.download{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}.download button{padding:13px 24px;min-width:180px}progress{width:100%;accent-color:#6050c7;margin-top:12px}#status{overflow-wrap:anywhere;white-space:pre-line}.error{color:#b52d48}footer{text-align:center;color:#737e90;font-size:12px;line-height:1.7} @media(max-width:560px){main{padding:22px 12px}h1{font-size:26px}section{padding:15px}.item{flex-wrap:wrap}.actions{margin-left:auto}.download button{width:100%}}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">LOCAL PDF TOOL</div><h1>이미지를 하나의 PDF로</h1><p>여러 장의 이미지를 올리고 순서를 정한 뒤 PDF로 다운로드하세요.</p></header>
+<section><h2>01. 이미지 업로드</h2><input id="files" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.bmp,.gif,.avif,.svg" multiple hidden><div id="drop" class="drop" role="button" tabindex="0" aria-label="이미지 파일 선택"><div><div class="upload-icon">⇧</div><strong>이미지를 여기에 끌어다 놓으세요</strong><p>또는 클릭하여 파일 선택 · 여러 장 선택 가능</p><span class="muted">JPG, PNG, WEBP 등 브라우저에서 읽을 수 있는 이미지</span></div></div></section>
+<section><div class="toolbar"><h2>02. 미리보기 및 순서 변경 <span id="count" class="muted">0장</span></h2><button id="clear" class="danger" disabled>전체 삭제</button></div><div id="items" class="items"></div><p id="empty" class="muted">아직 등록된 이미지가 없습니다.</p></section>
+<section><h2>03. PDF 설정</h2><div class="settings"><label>파일 이름<input id="filename" value="이미지_병합" maxlength="120"></label><label>페이지 방향<select id="orientation"><option value="auto">자동 (이미지 비율에 따라)</option><option value="portrait">A4 세로</option><option value="landscape">A4 가로</option><option value="original">원본 이미지 비율</option></select></label><label>여백<select id="margin"><option value="0">없음</option><option value="10" selected>10 mm</option><option value="20">20 mm</option></select></label><label>이미지 품질<select id="quality"><option value="0.95,4096" selected>고화질</option><option value="0.85,2400">표준</option><option value="0.65,1600">작은 용량</option></select></label></div></section>
+<section><div class="download"><div><h2 style="margin:0 0 5px">04. PDF 다운로드</h2><span class="muted">이미지 1장당 PDF 1페이지 · 비율 유지</span></div><button class="primary" id="download" disabled>PDF 다운로드 ↓</button></div><progress id="progress" value="0" max="1" hidden></progress><p id="status" role="status" aria-live="polite"></p></section>
+<footer>모든 변환은 브라우저 내부에서 진행됩니다. 서버 업로드 및 인터넷 연결이 필요하지 않습니다.<br>투명 배경은 흰색으로 변환되며, 움직이는 이미지는 정지 이미지로 저장됩니다.</footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const entries=[]; let busy=false; let nextId=0;
+function status(message,error=false){$('status').textContent=message;$('status').className=error?'error':'';}
+function setBusy(value){busy=value;$('files').disabled=value;for(const id of ['filename','orientation','margin','quality']) $(id).disabled=value; $('drop').setAttribute('aria-disabled',String(value));render();}
+function render(){
+ $('items').replaceChildren(); $('count').textContent=entries.length+'장'; $('empty').hidden=entries.length>0;
+ $('clear').disabled=busy||!entries.length; $('download').disabled=busy||!entries.length;
+ entries.forEach((entry,i)=>{
+  const row=document.createElement('div');row.className='item';
+  const n=document.createElement('span');n.className='num';n.textContent=i+1;
+  const img=document.createElement('img');img.className='thumb';img.src=entry.url;img.alt='이미지 '+(i+1);
+  const info=document.createElement('div');info.className='info';const name=document.createElement('div');name.className='name';name.textContent=entry.file.name;
+  const meta=document.createElement('div');meta.className='muted';meta.textContent=(entry.file.size/1024/1024).toFixed(2)+' MB · '+entry.width+' × '+entry.height+' px';info.append(name,meta);
+  const actions=document.createElement('div');actions.className='actions';
+  function button(label,aria,disabled,fn,cls=''){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',aria);b.disabled=busy||disabled;b.className=cls;b.onclick=fn;actions.append(b);}
+  button('↑','위로 이동',i===0,()=>move(i,-1));button('↓','아래로 이동',i===entries.length-1,()=>move(i,1));button('삭제','이미지 삭제',false,()=>{URL.revokeObjectURL(entry.url);entries.splice(i,1);render();},'danger');
+  row.append(n,img,info,actions);$('items').append(row);
+ });
+}
+function move(i,delta){const j=i+delta;if(busy||j<0||j>=entries.length)return;[entries[i],entries[j]]=[entries[j],entries[i]];render();}
+function loadImage(url){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('이미지를 읽을 수 없습니다.'));img.src=url;});}
+async function addFiles(files){if(busy||!files.length)return;setBusy(true);let failed=[];let added=0;status('이미지를 읽는 중…');
+ try{for(const file of files){const url=URL.createObjectURL(file);try{const img=await loadImage(url);if(!img.naturalWidth||!img.naturalHeight)throw Error('잘못된 이미지');entries.push({id:nextId++,file,url,width:img.naturalWidth,height:img.naturalHeight});added++;}catch(e){URL.revokeObjectURL(url);failed.push(file.name);}}status(added+'장 등록 완료'+(failed.length?'\n읽을 수 없는 파일: '+failed.join(', '):''),failed.length>0);}finally{setBusy(false);}
+}
+$('drop').onclick=()=>{if(!busy)$('files').click();};$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!busy)$('files').click();}};
+$('files').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';addFiles(files);};
+$('drop').ondragover=e=>{e.preventDefault();if(!busy)$('drop').classList.add('over');};$('drop').ondragleave=()=>$('drop').classList.remove('over');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');addFiles(Array.from(e.dataTransfer.files));};
+$('clear').onclick=()=>{if(busy)return;entries.forEach(e=>URL.revokeObjectURL(e.url));entries.length=0;render();status('');};
+// A minimal PDF 1.4 writer. Byte offsets include binary JPEG data.
+function makePdf(pages){
+ const encoder=new TextEncoder(),parts=[],offsets=[0];let pos=0;
+ function add(data){const bytes=typeof data==='string'?encoder.encode(data):data;parts.push(bytes);pos+=bytes.byteLength;}
+ function object(id,body){offsets[id]=pos;add(id+' 0 obj\n');add(body);add('\nendobj\n');}
+ function stream(id,dict,bytes){offsets[id]=pos;add(id+' 0 obj\n<< '+dict+' /Length '+bytes.byteLength+' >>\nstream\n');add(bytes);add('\nendstream\nendobj\n');}
+ const f=n=>Number(n.toFixed(3)).toString();
+ add('%PDF-1.4\n');add(new Uint8Array([37,226,227,207,211,10]));
+ object(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ object(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
+ pages.forEach((p,i)=>{const id=3+i*3;
+  object(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+f(p.pw)+' '+f(p.ph)+'] /Resources << /XObject << /Im0 '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>');
+  stream(id+1,'/Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',p.jpeg);
+  stream(id+2,'',encoder.encode('q\n'+f(p.dw)+' 0 0 '+f(p.dh)+' '+f(p.x)+' '+f(p.y)+' cm\n/Im0 Do\nQ\n'));
+ });
+ const xref=pos, count=3+pages.length*3;add('xref\n0 '+count+'\n0000000000 65535 f \n');for(let i=1;i<count;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');add('trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return new Blob(parts,{type:'application/pdf'});
+}
+async function preparePage(entry,orientation,marginMm,quality,maxSide){
+ const img=await loadImage(entry.url);const ow=img.naturalWidth,oh=img.naturalHeight;
+ const ratio=Math.min(1,maxSide/Math.max(ow,oh));const w=Math.max(1,Math.round(ow*ratio)),h=Math.max(1,Math.round(oh*ratio));
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('캔버스를 사용할 수 없습니다.');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+ const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('이미지 변환 실패')), 'image/jpeg',quality));canvas.width=canvas.height=1;
+ const jpeg=new Uint8Array(await blob.arrayBuffer());const mm=72/25.4,m=marginMm*mm;let pw=210*mm,ph=297*mm;
+ if(orientation==='landscape'||(orientation==='auto'&&ow>oh))[pw,ph]=[ph,pw];
+ if(orientation==='original'){const scale=Math.min(.75,(14400-2*m)/Math.max(ow,oh));pw=ow*scale+2*m;ph=oh*scale+2*m;}
+ const s=Math.min((pw-2*m)/w,(ph-2*m)/h),dw=w*s,dh=h*s;return {jpeg,w,h,pw,ph,dw,dh,x:(pw-dw)/2,y:(ph-dh)/2};
+}
+$('download').onclick=async()=>{if(busy||!entries.length)return;setBusy(true);const progress=$('progress');progress.hidden=false;progress.max=entries.length;progress.value=0;
+ try{const pages=[],orientation=$('orientation').value,margin=Number($('margin').value),[quality,maxSide]=$('quality').value.split(',').map(Number);
+ for(let i=0;i<entries.length;i++){status('PDF 변환 중: '+(i+1)+' / '+entries.length);try{pages.push(await preparePage(entries[i],orientation,margin,quality,maxSide));}catch(e){throw Error(entries[i].file.name+': '+e.message);}progress.value=i+1;await new Promise(r=>setTimeout(r,0));}
+ const blob=makePdf(pages);const url=URL.createObjectURL(blob);const link=document.createElement('a');let filename=$('filename').value.trim().replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/\.pdf$/i,'');link.href=url;link.download=(filename||'이미지_병합')+'.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status('PDF 생성 완료 · '+pages.length+'페이지 · '+(blob.size/1024/1024).toFixed(2)+' MB');
+ }catch(e){status('변환 실패: '+e.message,true);}finally{progress.hidden=true;setBusy(false);}
+};render();
+</script></body></html>
